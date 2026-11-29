@@ -1,0 +1,182 @@
+-------------------------------------------------------NULL VALUE FUNCTIONS-------------------------------------------------------
+-- Functions Covered:
+-- 1. NVL()
+-- 2. NVL2()
+-- 3. COALESCE()
+-- 4. DECODE()
+-- 5. NULLIF()
+----------------------------------------------------------------------------------------------------------------------------------------
+
+--  1. NVL():
+-- SYNTAX STRUCTURE: (EXPRESSION, REPLACEMENT VALUE)
+-- IF THE EXPRESSION IS NULL ORACLE RETURNS REPLACEMENT VALUE
+
+-- EX -
+-- 1. Replace NULL commission with 0
+-- Question:
+-- Display employee ID, first name, salary and commission.
+-- If commission_pct is NULL, display 0.
+-- QUERY:
+-- SELECT 
+-- FIRST_NAME,
+-- EMPLOYEE_ID,
+-- SALARY,
+-- COMMISSION_PCT,
+-- NVL(COMMISSION_PCT, 0) AS COMMISSION
+-- FROM HR.EMPLOYEES;
+
+-- 2. Calculate commission amount using NVL
+-- Question:
+-- Calculate the commission amount for every employee.
+-- Employees without commission should get commission amount = 0.
+
+-- Example:
+-- Salary = 10000
+-- Commission = 0.20
+-- Commission Amount = 2000
+-- QUERY:
+-- SELECT 
+-- FIRST_NAME,
+-- EMPLOYEE_ID,
+-- SALARY,
+-- COMMISSION_PCT,
+-- SALARY * NVL(COMMISSION_PCT,0) AS COMMISSION_AMOUNT
+-- FROM HR.EMPLOYEES;
+
+-- 3. Calculate total salary including commission
+-- Question:
+-- Calculate salary + commission amount.
+-- If commission_pct is NULL, consider commission as 0.
+-- QUERY:
+-- SELECT 
+-- FIRST_NAME,
+-- EMPLOYEE_ID,
+-- COMMISSION_PCT,
+-- SALARY,
+-- SALARY + (SALARY * NVL(COMMISSION_PCT, 0)) AS TOTAL_SALARY
+-- FROM HR.EMPLOYEES; 
+
+-- 4. Replace NULL manager ID
+-- Question:
+-- Display manager ID.
+-- If an employee does not have a manager, display 0.
+-- QUERY:
+-- SELECT
+-- FIRST_NAME,
+-- LAST_NAME,
+-- EMPLOYEE_ID,
+-- MANAGER_ID,
+-- NVL(MANAGER_ID, 0) AS MANAGER_ID_AFTER_NVL
+-- FROM HR.EMPLOYEES;
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- 2. NVL2():
+-- Syntax:
+-- NVL2(expression, value_if_not_null, value_if_null)
+-- If expression IS NOT NULL -> second argument
+-- If expression IS NULL     -> third argument
+
+-- EX:
+-- 1. Check whether an employee receives commission
+-- Question:
+-- If commission_pct has a value, display 'Gets Commission'.
+-- Otherwise display 'No Commission'.
+-- QUERY:
+-- SELECT
+-- FIRST_NAME,
+-- LAST_NAME,
+-- EMPLOYEE_ID,
+-- COMMISSION_PCT,
+-- SALARY,
+-- NVL2(COMMISSION_PCT, 'GETS COMMISSION', 'NO COMMISSION') AS COMMISSION_STATUS
+-- FROM HR.EMPLOYEES;
+
+-- 2. Check whether employee has a manager
+-- Question:
+-- If manager_id is NOT NULL, display 'Has Manager'.
+-- If manager_id is NULL, display 'No Manager'.
+-- SELECT
+-- FIRST_NAME,
+-- LAST_NAME,
+-- EMPLOYEE_ID,
+-- MANAGER_ID,
+-- NVL2(MANAGER_ID, 'HAS MANAGER', 'NO MANAGER') AS MANAGER_STATUS
+-- FROM HR.EMPLOYEES;
+
+-- 3. Calculate bonus using NVL2
+-- Question:
+-- If employee has commission, give a 20% bonus.
+-- If employee does not have commission, give a 10% bonus.
+-- QUERY:
+-- SELECT
+-- FIRST_NAME,
+-- LAST_NAME,
+-- EMPLOYEE_ID,
+-- SALARY,
+-- COMMISSION_PCT,
+-- NVL2(COMMISSION_PCT, salary * 0.20, salary * 0.10) AS BONUS
+-- FROM HR.EMPLOYEES;
+
+-- 4. Calculate salary after bonus using NVL2
+-- Question:
+-- Employees with commission get a 20% salary increase.
+-- Employees without commission get a 10% salary increase.
+-- QUERY:
+-- SELECT
+--     employee_id,
+--     first_name,
+--     salary,
+--     commission_pct,
+--     NVL2(
+--         commission_pct,
+--         salary + (salary * 0.20),
+--         salary + (salary * 0.10)
+--     ) AS salary_after_bonus
+-- FROM hr.employees;
+-------------------------------------------------------------------------------------------------------------------
+
+-- 3. COALESCE():
+-- Syntax:
+-- COALESCE(value1, value2, value3, ...)
+-- Returns the FIRST NON-NULL value.
+
+-- EX:
+-- 1. Return commission if available, otherwise salary
+-- Question:
+-- Return commission_pct when it is available.
+-- If commission_pct is NULL, return salary.
+-- QUERY:
+
+-- Find first available contact information
+-- Question:
+-- Display phone number if available.
+-- If phone number is NULL, display email.
+-- SELECT
+--     employee_id,
+--     first_name,
+--     phone_number,
+--     email,
+--     COALESCE(phone_number, email) AS preferred_contact
+-- FROM hr.employees;
+
+-- 2. COALESCE with multiple values
+-- Question:
+-- Return the first available value from:
+-- commission_pct -> manager_id -> department_id -> 0
+
+-- TO_CHAR is used so all return values have compatible datatypes.
+-- QUERY:
+-- SELECT
+--     employee_id,
+--     first_name,
+--     commission_pct,
+--     manager_id,
+--     department_id,
+--     COALESCE(
+--         TO_CHAR(commission_pct),
+--         TO_CHAR(manager_id),
+--         TO_CHAR(department_id),
+--         '0'
+--     ) AS first_available_value
+-- FROM hr.employees;
+
